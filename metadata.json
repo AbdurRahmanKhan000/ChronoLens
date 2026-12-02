@@ -1,0 +1,6 @@
+{
+  "name": "ChronoLens",
+  "description": "Explore and summarize photos and videos on your Android device by date or time period.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

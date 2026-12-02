@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">ChronoLens</string>
+    <string name="tagline">Browse your photos and videos by date or period</string>
+    <string name="permission_title">Access your photo &amp; video timeline</string>
+    <string name="permission_body">ChronoLens scans your device gallery locally to organize and summarize photos and videos for any date or range you pick. Nothing is uploaded.</string>
+    <string name="permission_grant">Allow Gallery Access</string>
+    <string name="permission_open_settings">Open App Settings</string>
+    <string name="permission_denied_hint">Gallery permission is needed to query photos and videos by date. Enable Photos and videos in Settings to continue.</string>
+    <string name="partial_access_banner">Limited gallery access is active. Some dates may appear incomplete.</string>
+    <string name="partial_access_action">Select more</string>
+    <string name="tab_timeline">Photos</string>
+    <string name="tab_albums">Albums</string>
+    <string name="preset_all_media">All</string>
+    <string name="preset_today">Today</string>
+    <string name="preset_yesterday">Yesterday</string>
+    <string name="preset_last_7_days">Last 7 days</string>
+    <string name="preset_this_month">This month</string>
+    <string name="action_pick_date">Pick date</string>
+    <string name="action_date_range">Date range</string>
+    <string name="filter_all">All</string>
+    <string name="filter_photos">Photos</string>
+    <string name="filter_videos">Videos</string>
+    <string name="empty_title">No photos or videos found</string>
+    <string name="empty_subtitle">Nothing was captured in your gallery during this period.</string>
+    <string name="empty_jump_latest">Jump to latest media</string>
+    <string name="empty_albums_title">No albums found</string>
+    <string name="empty_albums_subtitle">Albums from your device folders will appear here.</string>
+    <string name="action_info">Media details</string>
+    <string name="action_share">Share</string>
+    <string name="action_close">Close</string>
+    <string name="action_previous_period">Previous</string>
+    <string name="action_next_period">Next</string>
+    <string name="action_refresh">Refresh gallery</string>
+    <string name="action_toggle_sound">Toggle interface sounds</string>
+    <string name="action_back">Back</string>
+</resources>
