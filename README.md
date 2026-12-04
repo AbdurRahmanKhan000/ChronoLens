@@ -1,112 +1,161 @@
-# ChronoLens
+<div align="center">
 
-A fast, offline-first Android gallery alternative built with **Kotlin** and **Jetpack Compose**. ChronoLens organizes your device photos and videos into a clean **Photos** timeline and **Albums** browser, with instant single-date and date-range filtering, rich capture summaries, EXIF metadata inspection, spring-physics animations, and subtle synthesized tactile UI sounds.
+# 📸 ChronoLens
 
----
+### A clean, offline-first Android gallery alternative for browsing photos, videos, and albums by date or time period — running locally on your device with a minimal native stack.
 
-## Key Features
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
+![Material 3](https://img.shields.io/badge/Design-Material%203-0F666E?style=for-the-badge)
+![Android](https://img.shields.io/badge/Android-API%2024%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Offline First](https://img.shields.io/badge/Storage-Local%20MediaStore-2ea44f?style=for-the-badge)
 
-- **Complete Gallery & Albums Browser**
-  - **Photos Timeline**: Displays your entire device gallery grouped by day with adaptive grid columns and smooth thumbnail caching.
-  - **Albums View**: Automatically groups device folders (`Camera`, `Screenshots`, `Downloads`, etc.) with cover previews, item counts, and total storage sizes, plus an in-app album detail view.
-- **Date & Time-Period Explorer**
-  - Filter instantly using quick presets (**All**, **Today**, **Yesterday**, **Last 7 days**, **This month**) or pick any custom **Single Date** or **Date Range**.
-  - Step backward and forward across days or multi-day spans with directional transitions, or jump straight to the most recent day with media when viewing an empty date.
-- **Capture & Storage Summary**
-  - Displays total item counts, photo vs. video breakdown with an animated proportion bar, combined file size, total video duration, earliest-to-latest capture window, and top folders.
-  - Switch between **All**, **Photos**, and **Videos** using a sliding segmented filter bar.
-- **Full-Screen Photo & Video Viewer**
-  - Swipe horizontally across items in the selected period or album.
-  - **Photos**: Pinch-to-zoom, double-tap animated zoom, pan support, and a floating bottom action dock.
-  - **Videos**: Inline playback with play/pause controls, scrub slider, and elapsed/total duration.
-  - **Inspector & Sharing**: View file dimensions, storage size, device folder path, and camera EXIF details (camera model, focal length, aperture, shutter speed, ISO, and GPS tag presence), or share directly via Android's share sheet.
-- **Tactile Motion & Audio Feedback**
-  - Spring-physics press animations on buttons, filter chips, album cards, and media tiles.
-  - Lightweight PCM-synthesized tactile sounds and haptic feedback via `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`), respecting the device ringer mode and an in-app sound toggle in the top bar.
-- **Privacy-First & Minimal Stack**
-  - Queries `MediaStore` directly on-device with zero cloud uploads, zero background tracking, and no heavy third-party image, video, or database libraries.
-  - Supports Material You dynamic color on Android 12+ with adaptive light and dark themes.
+</div>
 
 ---
 
-## Tech Stack
+## 📋 Table of Contents
 
-- **Language**: Kotlin
-- **UI Framework**: Jetpack Compose + Material Design 3 (`enableEdgeToEdge`, adaptive grids, `HorizontalPager`, `DatePicker`, `DateRangePicker`)
-- **Architecture**: MVVM (`ViewModel`, `StateFlow`, `collectAsStateWithLifecycle`) + Repository pattern
-- **Concurrency**: Kotlin Coroutines (`Dispatchers.IO` for `MediaStore` & EXIF queries)
-- **Media & Graphics**: Native Android `MediaStore`, `ContentResolver.loadThumbnail`, `ImageDecoder`, `ExifInterface`, `VideoView`, and a bounded `LruCache`
-- **Audio Feedback**: Native `AudioTrack` static PCM synthesizer
-- **Typography**: `Outfit` and `Plus Jakarta Sans` bundled locally in `res/font/`
+- [About The Project](#-about-the-project)
+- [Key Features](#-key-features)
+- [How It Works](#-how-it-works)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Permissions](#-permissions)
+- [License](#-license)
+- [Contact](#-contact)
 
 ---
 
-## Permissions
+## 🎯 About The Project
 
-ChronoLens reads device media locally and handles scoped permissions across Android versions:
+Default phone galleries make it tedious to answer a simple question: *"What photos and videos did I take on Nov 2, or between Nov 2 and Nov 6?"* Instead of scrolling past thousands of items, **ChronoLens** queries your device's `MediaStore` directly for any single date, custom range, or preset period and summarizes everything captured in that window.
 
-- **Android 14+ (API 34+)**: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, and `READ_MEDIA_VISUAL_USER_SELECTED` (with a banner to add more items if limited access is selected)
+Built as a complete gallery replacement with **Photos** and **Albums** views, it avoids cloud sync, background services, and heavy third-party media libraries—relying on native Android APIs for thumbnail caching, EXIF inspection, video playback, and subtle tactile UI feedback.
+
+---
+
+## ✨ Key Features
+
+| Module | What It Does |
+|---|---|
+| 📅 **Date & Range Explorer** | Filter by **All**, **Today**, **Yesterday**, **Last 7 days**, **This month**, or any custom single date / date range with day-stepping controls |
+| 📊 **Period Summary Card** | Shows photo/video counts, combined storage size, total video duration, earliest-to-latest capture times, top folders, and an **All / Photos / Videos** toggle |
+| 🖼️ **Photos & Albums Views** | Switch via a floating capsule dock between a day-grouped timeline and an album grid organized by device folders (`Camera`, `Screenshots`, etc.) |
+| 🔍 **Full-Screen Media Viewer** | Swipeable pager with pinch-to-zoom and double-tap zoom for photos, inline `VideoView` scrubbing for videos, native share, and an EXIF metadata sheet |
+| 🔊 **Tactile Motion & Sound** | Spring-physics press animations paired with lightweight `AudioTrack` PCM UI sounds and haptics (respects ringer mode with a top-bar mute toggle) |
+| 🎨 **Adaptive Material 3 UI** | Dynamic color on Android 12+ with light/dark fallback themes, edge-to-edge layout, and shimmer loading states |
+
+---
+
+## 🔬 How It Works
+
+```mermaid
+flowchart LR
+    A["📅 Date / Album Selection"] --> B["🗄️ DeviceMediaRepository\nMediaStore IO Query"]
+    B --> C["📊 PeriodSummary\n& Day Grouping"]
+    B --> D["🖼️ ThumbnailMemoryCache\nBounded LruCache"]
+    C --> E["📱 Photos / Albums\nAdaptive Grid"]
+    D --> E
+    E --> F["🔍 Full-Screen Viewer\nZoom · Video · EXIF"]
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Technology | Role |
+|---|---|---|
+| **Language** | Kotlin | Application logic, models, and UI |
+| **UI & Motion** | Jetpack Compose + Material 3 | Adaptive grids, `HorizontalPager`, date pickers, spring animations |
+| **Architecture** | MVVM (`AndroidViewModel` + `StateFlow`) | Unidirectional UI state and lifecycle-aware collection |
+| **Media & Cache** | `MediaStore`, `ImageDecoder`, `ExifInterface`, `VideoView`, `LruCache` | Zero-dependency media querying, decoding, EXIF reading, and playback |
+| **Concurrency** | Kotlin Coroutines (`Dispatchers.IO`) | Off-main-thread gallery queries and bitmap loading |
+| **Audio Feedback** | Android `AudioTrack` | Synthesized static PCM sonification without bundled audio assets |
+
+---
+
+## 📂 Project Structure
+
+```text
+ChronoLens/
+├── app/src/main/
+│   ├── AndroidManifest.xml                   # Scoped media read permissions (API 24–36)
+│   ├── res/font/                             # Bundled Outfit & Plus Jakarta Sans fonts
+│   └── java/com/example/
+│       ├── MainActivity.kt                   # Edge-to-edge entry point
+│       ├── model/MediaModels.kt              # DayKey, DateSelection, MediaItem, AlbumInfo, Summary
+│       ├── data/
+│       │   ├── DeviceMediaRepository.kt      # MediaStore queries, album grouping & EXIF reader
+│       │   └── ThumbnailMemoryCache.kt       # Bounded LruCache & full-size image decoder
+│       └── ui/
+│           ├── GalleryExplorerViewModel.kt   # State management & date/album filtering
+│           ├── GalleryPermissionHelper.kt    # API-aware media permission handling
+│           ├── GalleryExplorerScreen.kt      # Scaffold, floating dock & timeline host
+│           ├── AlbumsScreen.kt               # Albums grid & folder detail view
+│           ├── MediaViewerScreen.kt          # Full-screen photo/video pager & EXIF sheet
+│           ├── Components.kt                 # Date bar, summary card, sliding filter & shimmer
+│           ├── TactileFeedback.kt            # PCM sound engine, haptics & bouncy modifiers
+│           └── theme/                        # Material 3 Color, Theme & Typography
+└── app/src/test/java/com/example/            # Unit tests for date math & summary formatting
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **Android Studio** (JDK 11+) and **Android SDK 36**
+- An Android phone or emulator running **Android 7.0 (API 24) or higher**
+
+### Build & Run
+
+```bash
+# 1. Clone the repository
+git clone <your-repo-url>
+cd ChronoLens
+
+# 2. Build the debug APK
+gradle :app:assembleDebug
+# Output: app/build/outputs/apk/debug/app-debug.apk
+
+# 3. Run unit tests
+gradle :app:testDebugUnitTest --tests com.example.GalleryLogicTest --tests com.example.ExampleUnitTest
+```
+
+You can also open the project directly in **Android Studio** and click **Run** to deploy to a connected device.
+
+---
+
+## 🔐 Permissions
+
+ChronoLens requests only the minimum local media-read permissions needed for your Android version:
+
+- **Android 14+ (API 34+)**: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, and `READ_MEDIA_VISUAL_USER_SELECTED` (supports partial gallery access)
 - **Android 13 (API 33)**: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`
 - **Android 7.0–12L (API 24–32)**: `READ_EXTERNAL_STORAGE` (`maxSdkVersion="32"`)
 
 ---
 
-## Project Structure
+## 📄 License
 
-```text
-app/src/main/java/com/example/
-├── MainActivity.kt                     # Edge-to-edge activity entry point
-├── model/
-│   └── MediaModels.kt                  # DayKey, DateSelection, MediaItem, AlbumInfo, PeriodSummary
-├── data/
-│   ├── DeviceMediaRepository.kt        # MediaStore queries, album grouping, EXIF & summary builders
-│   └── ThumbnailMemoryCache.kt         # Bounded LruCache for thumbnails and oriented full-size photos
-└── ui/
-    ├── GalleryExplorerViewModel.kt     # Reactive UI state, filtering, album & viewer management
-    ├── GalleryPermissionHelper.kt      # API-aware media permission evaluation
-    ├── GalleryExplorerScreen.kt        # Main scaffold, floating capsule dock, timeline host
-    ├── AlbumsScreen.kt                 # Album grid and day-grouped album detail screen
-    ├── MediaViewerScreen.kt            # Swipeable full-screen viewer, VideoView player, EXIF sheet
-    ├── Components.kt                   # Date bar, summary card, sliding filter bar, shimmer grid
-    ├── TactileFeedback.kt              # Synthesized PCM sound engine, haptics, bouncy modifiers
-    └── theme/
-        ├── Color.kt                    # Light & dark fallback color schemes
-        ├── Theme.kt                    # Material You dynamic & adaptive theme setup
-        └── Type.kt                     # Outfit & Plus Jakarta Sans typography scale
-```
+No license has been specified yet for this repository. If you plan to make this public for open-source reuse, consider adding an [MIT License](https://choosealicense.com/licenses/mit/).
 
 ---
 
-## Getting Started
+## 📬 Contact
 
-### Prerequisites
+<div align="center">
 
-- **Android Studio** (Meerkat / Ladybug or newer) or **Gradle** with JDK 11+
-- Android SDK **36** (minimum supported device: **Android 7.0 / API 24**)
+**Abdur Rahman Khan**
+Computer Science Undergraduate — UET Peshawar
 
-### Build & Run
+[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:abdurrehman200khan@gmail.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/abdur-rahman-khan-a51ba33ab/)
+[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AbdurRahmanKhan000)
 
-1. Clone the repository:
-   ```bash
-   git clone <your-repo-url>
-   cd ChronoLens
-   ```
-2. Build the debug APK:
-   ```bash
-   gradle :app:assembleDebug
-   ```
-   The compiled APK will be generated at:
-   ```text
-   app/build/outputs/apk/debug/app-debug.apk
-   ```
-3. Run unit tests:
-   ```bash
-   gradle :app:testDebugUnitTest --tests com.example.GalleryLogicTest --tests com.example.ExampleUnitTest
-   ```
-4. Install on a connected Android device or open the project in Android Studio and click **Run**.
+If this project is useful to you, consider giving it a ⭐ — it helps others find it too.
 
----
-
-## License
-
-This project is open source and available under the [MIT License](LICENSE).
+</div>
